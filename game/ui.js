@@ -258,10 +258,12 @@ const UI = {
       <div class="breakdown"><div><span>Green d20</span><span class="dv">?</span></div>${rows.map(r => `<div class="${r[1] > 0 && /Boost|King|Rain|Cheese|Ice|Help/.test(r[0]) ? 'bonus' : ''}"><span>${esc(r[0])}</span><span>${r[1] > 0 ? '+' : ''}${r[1]}</span></div>`).join('')}
         ${extra ? `<div class="bonus"><span>Help</span><span>+${extra}</span></div>` : ''}<div class="tot"><span>Total</span><span class="tv">?</span></div></div></div>`;
     const attSub = `${PL[f.ak]} · ${f.aCard ? f.aCard.name : ''}`;
-    const L = side(f.att, 'att', f.aRows, f.a, f.xa, f.att.f.name, attSub, pic(f.att.f));
+    const key = p => p && p.f.id.split('-').slice(0, p.f.id.startsWith('min-ji') ? 2 : 1).join('-');
+    const brawl = f.def && (art('action', `${key(f.att)}-vs-${key(f.def)}`) || art('action', `${key(f.def)}-vs-${key(f.att)}`));
+    const L = side(f.att, 'att', f.aRows, f.a, f.xa, f.att.f.name, attSub, art('action', key(f.att)) || pic(f.att.f));
     const R = f.sal ? side(null, 'def', f.dRows, f.d, 0, 'Sal “The Compactor” Rivera', f.sal.name, art('sal', f.sal.id))
       : side(f.def, 'def', f.dRows, f.d, f.xd, f.def.f.name, f.cc ? 'Cord Cutter Defense · bare head' : `${PL[f.dk]} · ${f.dCard ? f.dCard.name : ''}`, pic(f.def.f));
-    overlay(`<div class="fight"><div class="versus">${L}<div class="vs"><div class="d20 rolling" id="da">?</div><span class="x">VS</span><div class="d20 rolling" id="dd">?</div></div>${R}</div>
+    overlay(`<div class="fight">${brawl ? `<div class="brawl" style="--bg:url('${brawl}')"><span>Dumpster brawl</span></div>` : ''}<div class="versus">${L}<div class="vs"><div class="d20 rolling" id="da">?</div><span class="x">VS</span><div class="d20 rolling" id="dd">?</div></div>${R}</div>
       <div class="verdict" id="verdict" hidden></div><div class="fight-actions" id="fa"></div></div>`);
     const spinUntil = Date.now() + Math.max(500, Math.min(1100, speed * 1.2));
     while (Date.now() < spinUntil) { $('da').textContent = rnd(20); $('dd').textContent = rnd(20); await new Promise(r => setTimeout(r, 60)); if (t !== token) throw ABORT; }
